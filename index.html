@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sovereign Mind Curriculum</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0e0c0a; --paper: #f5f0e8; --cream: #ede7d6; --gold: #b8860b;
+    --gold-light: #d4a017; --rust: #8b3a2a; --slate: #3a3a4a; --muted: #7a7060; --border: #c8b89a;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; min-height: 100vh; overflow-x: hidden; }
+  header { border-bottom: 2px solid var(--gold); padding: 3rem 2rem 2rem; text-align: center; background: linear-gradient(180deg, #0e0c0a 0%, #1a1610 100%); color: var(--paper); }
+  .header-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 1rem; }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 900; line-height: 1.05; color: var(--paper); margin-bottom: 0.75rem; }
+  h1 em { font-style: italic; color: var(--gold-light); }
+  .header-sub { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--border); font-style: italic; max-width: 500px; margin: 0 auto 2rem; line-height: 1.6; }
+  .domain-count { display: inline-flex; gap: 1.5rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--muted); }
+  .domain-count span { color: var(--gold); font-weight: 500; }
+  .nav-wrapper { position: sticky; top: 0; z-index: 100; background: var(--ink); border-bottom: 1px solid #2a2820; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  nav { display: flex; min-width: max-content; padding: 0 1rem; }
+  .nav-btn { background: none; border: none; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 1rem 1.1rem; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .nav-btn:hover { color: var(--paper); }
+  .nav-btn.active { color: var(--gold-light); border-bottom-color: var(--gold-light); }
+  main { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  .domain { display: none; animation: fadeIn 0.4s ease; }
+  .domain.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .domain-header { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+  .domain-icon { font-size: 3.5rem; line-height: 1; }
+  .domain-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--ink); line-height: 1.1; margin-bottom: 0.4rem; }
+  .domain-desc { font-size: 1.05rem; color: var(--muted); font-style: italic; line-height: 1.6; max-width: 600px; }
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .topic-card { background: var(--cream); border: 1px solid var(--border); border-left: 3px solid var(--gold); padding: 1.5rem; position: relative; transition: transform 0.2s, box-shadow 0.2s; }
+  .topic-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .topic-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 0.5rem; display: block; }
+  .topic-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--ink); margin-bottom: 0.5rem; line-height: 1.3; }
+  .topic-body { font-size: 0.9rem; color: var(--slate); line-height: 1.65; margin-bottom: 1rem; }
+  .topic-subtopics { list-style: none; margin-top: 0.75rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+  .topic-subtopics li { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.05em; padding: 0.2rem 0 0.2rem 0.75rem; border-left: 1px solid var(--border); margin-bottom: 0.2rem; }
+  .topic-subtopics li::before { content: '→ '; color: var(--gold); }
+  .depth-badge { position: absolute; top: 1rem; right: 1rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; padding: 0.2rem 0.5rem; border: 1px solid; text-transform: uppercase; }
+  .depth-badge.foundation { border-color: #4a7a4a; color: #4a7a4a; }
+  .depth-badge.intermediate { border-color: var(--gold); color: var(--gold); }
+  .depth-badge.advanced { border-color: var(--rust); color: var(--rust); }
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .overview-card { background: var(--cream); border: 1px solid var(--border); padding: 1.5rem 1.25rem; cursor: pointer; transition: all 0.2s; text-align: center; position: relative; overflow: hidden; }
+  .overview-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform 0.3s; }
+  .overview-card:hover::before { transform: scaleX(1); }
+  .overview-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  .ov-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+  .ov-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
+  .ov-count { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--gold); letter-spacing: 0.15em; }
+  .closing-quote { text-align: center; padding: 3rem 1rem 1rem; border-top: 1px solid var(--border); margin-top: 4rem; font-style: italic; color: var(--muted); font-size: 1rem; line-height: 1.8; }
+  .closing-quote strong { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; font-style: normal; margin-top: 0.5rem; color: var(--gold); }
+  @media (max-width: 600px) { .domain-header { grid-template-columns: 1fr; } .topic-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-eyebrow">A Curated Curriculum for the Serious Mind</div>
+  <h1>The <em>Sovereign</em><br>Mind Curriculum</h1>
+  <p class="header-sub">Nine domains of deep study — theology, philosophy, power, and the modern frontier</p>
+  <div class="domain-count">
+    <span><span>9</span> Domains</span>
+    <span><span>75+</span> Topics</span>
+    <span><span>∞</span> Depth</span>
+  </div>
+</header>
+<div class="nav-wrapper">
+  <nav id="mainNav">
+    <button class="nav-btn active" onclick="showDomain('overview')">Overview</button>
+    <button class="nav-btn" onclick="showDomain('masculine')">Masculine Psych</button>
+    <button class="nav-btn" onclick="showDomain('theology')">Biblical Theology</button>
+    <button class="nav-btn" onclick="showDomain('business')">Business</button>
+    <button class="nav-btn" onclick="showDomain('finance')">Finance</button>
+    <button class="nav-btn" onclick="showDomain('philosophy')">Philosophy</button>
+    <button class="nav-btn" onclick="showDomain('ai')">AI</button>
+    <button class="nav-btn" onclick="showDomain('space')">Space</button>
+    <button class="nav-btn" onclick="showDomain('history')">History</button>
+    <button class="nav-btn" onclick="showDomain('skills')">Personal Skills</button>
+  </nav>
+</div>
+<main>
+
+<!-- OVERVIEW -->
+<div class="domain active" id="overview">
+  <div class="domain-header">
+    <div class="domain-icon">📚</div>
+    <div>
+      <div class="domain-title">Your Full Curriculum</div>
+      <div class="domain-desc">Select a domain below to explore its topics in depth. Each area is curated for layered mastery — foundation, intermediate, and advanced.</div>
+    </div>
+  </div>
+  <div class="overview-grid">
+    <div class="overview-card" onclick="showDomain('masculine')"><span class="ov-icon">⚔️</span><div class="ov-name">Masculine Psychology</div><div class="ov-count">8 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('theology')"><span class="ov-icon">✝️</span><div class="ov-name">Biblical Theology</div><div class="ov-count">9 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('business')"><span class="ov-icon">🏛️</span><div class="ov-name">Business</div><div class="ov-count">8 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('finance')"><span class="ov-icon">💰</span><div class="ov-name">Finances</div><div class="ov-count">8 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('philosophy')"><span class="ov-icon">🏺</span><div class="ov-name">Philosophy</div><div class="ov-count">9 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('ai')"><span class="ov-icon">🤖</span><div class="ov-name">Artificial Intelligence</div><div class="ov-count">8 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('space')"><span class="ov-icon">🚀</span><div class="ov-name">Space Innovation</div><div class="ov-count">8 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('history')"><span class="ov-icon">🗺️</span><div class="ov-name">History</div><div class="ov-count">9 Topics</div></div>
+    <div class="overview-card" onclick="showDomain('skills')"><span class="ov-icon">🧠</span><div class="ov-name">Personal Skills</div><div class="ov-count">8 Topics</div></div>
+  </div>
+  <div class="closing-quote">"The mind is not a vessel to be filled, but a fire to be kindled."<strong>— Plutarch</strong></div>
+</div>
+
+<!-- MASCULINE PSYCHOLOGY -->
+<div class="domain" id="masculine">
+  <div class="domain-header">
+    <div class="domain-icon">⚔️</div>
+    <div>
+      <div class="domain-title">Masculine Psychology</div>
+      <div class="domain-desc">Understanding the inner architecture of the male psyche — drive, identity, purpose, and the formation of integrated manhood.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — MASCULINE PSYCH</span>
+      <div class="topic-name">Jungian Archetypes & the Male Psyche</div>
+      <div class="topic-body">Study Carl Jung's archetypes — the King, Warrior, Magician, Lover — as a framework for understanding masculine maturity and shadow work.</div>
+      <ul class="topic-subtopics"><li>King, Warrior, Magician, Lover (Robert Moore)</li><li>Shadow self & integration</li><li>Individuation process</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — MASCULINE PSYCH</span>
+      <div class="topic-name">Purpose, Mission & Identity</div>
+      <div class="topic-body">How men construct meaning through vocation, mission, and a code they live by. The psychology behind why men without purpose self-destruct.</div>
+      <ul class="topic-subtopics"><li>Viktor Frankl's logotherapy</li><li>Ikigai & life purpose frameworks</li><li>Identity vs. role confusion (Erikson)</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">03 — MASCULINE PSYCH</span>
+      <div class="topic-name">Emotional Mastery & Stoic Discipline</div>
+      <div class="topic-body">The difference between emotional suppression and true emotional sovereignty. Learning to feel deeply while acting with composure.</div>
+      <ul class="topic-subtopics"><li>Stoic philosophy applied to masculinity</li><li>Emotional regulation neuroscience</li><li>Anger as signal vs. weapon</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — MASCULINE PSYCH</span>
+      <div class="topic-name">Fatherhood & Generativity</div>
+      <div class="topic-body">The psychological weight and transformative power of fatherhood. The generative man — one who creates, builds, and leaves something behind.</div>
+      <ul class="topic-subtopics"><li>Attachment theory & fathering</li><li>Generativity vs. stagnation (Erikson)</li><li>Father wounds and their transmission</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — MASCULINE PSYCH</span>
+      <div class="topic-name">Brotherhood, Loyalty & Male Bonds</div>
+      <div class="topic-body">Why deep male friendship is increasingly rare — and why it's essential. The sociology and psychology of male bonding, initiation, and community.</div>
+      <ul class="topic-subtopics"><li>Fraternal ritual across cultures</li><li>Male loneliness epidemic research</li><li>Accountability vs. enablement in friendships</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">06 — MASCULINE PSYCH</span>
+      <div class="topic-name">Testosterone, Biology & Behavior</div>
+      <div class="topic-body">The biological substrate of masculinity — how hormones, neurochemistry, and evolutionary pressures shape male drives and tendencies.</div>
+      <ul class="topic-subtopics"><li>Testosterone and dominance hierarchies</li><li>Evolutionary psychology of risk-taking</li><li>Biology of competition and cooperation</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">07 — MASCULINE PSYCH</span>
+      <div class="topic-name">Initiation & Rites of Passage</div>
+      <div class="topic-body">Across every culture, boys became men through structured trials. What happens when society removes initiation — and how to reclaim it.</div>
+      <ul class="topic-subtopics"><li>Cross-cultural rites of passage (Richard Rohr)</li><li>Initiation in Scripture</li><li>Modern substitutes: gangs, cults, gyms</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — MASCULINE PSYCH</span>
+      <div class="topic-name">Leadership Presence & Earned Authority</div>
+      <div class="topic-body">How a man develops the gravity that causes others to naturally follow — not through manipulation, but through character, competence, and calm.</div>
+      <ul class="topic-subtopics"><li>Charisma science (Olivia Fox Cabane)</li><li>Frame control and frame theory</li><li>Servant leadership vs. dominance leadership</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- BIBLICAL THEOLOGY -->
+<div class="domain" id="theology">
+  <div class="domain-header">
+    <div class="domain-icon">✝️</div>
+    <div>
+      <div class="domain-title">Biblical Theology</div>
+      <div class="domain-desc">The grand narrative of Scripture — from creation to new creation — understood with depth, rigor, and awe.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — THEOLOGY</span>
+      <div class="topic-name">Biblical Hermeneutics</div>
+      <div class="topic-body">The science and art of interpreting Scripture correctly — understanding genre, context, culture, and authorial intent before application.</div>
+      <ul class="topic-subtopics"><li>Historical-grammatical method</li><li>Typology and allegory</li><li>Canon and textual criticism basics</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — THEOLOGY</span>
+      <div class="topic-name">The Covenants of Scripture</div>
+      <div class="topic-body">God's covenants with Adam, Noah, Abraham, Moses, David, and the New Covenant form the backbone of biblical theology and redemptive history.</div>
+      <ul class="topic-subtopics"><li>Adamic, Noahic, Abrahamic covenants</li><li>Mosaic law and its purpose</li><li>New Covenant fulfillment in Christ</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">03 — THEOLOGY</span>
+      <div class="topic-name">Systematic Theology: The Doctrines</div>
+      <div class="topic-body">Theology proper, Christology, Pneumatology, Soteriology, Ecclesiology, Eschatology — the structural pillars of Christian belief.</div>
+      <ul class="topic-subtopics"><li>The Trinity: persons and relations</li><li>Atonement theories compared</li><li>Justification, sanctification, glorification</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — THEOLOGY</span>
+      <div class="topic-name">The Prophets & Apocalyptic Literature</div>
+      <div class="topic-body">Isaiah, Jeremiah, Ezekiel, Daniel — reading the prophets in their historical moment while seeing their fulfillment in Christ and the Kingdom.</div>
+      <ul class="topic-subtopics"><li>Major vs. minor prophets structure</li><li>Apocalyptic genre conventions</li><li>Messianic prophecy mapping</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — THEOLOGY</span>
+      <div class="topic-name">The Pauline Epistles in Depth</div>
+      <div class="topic-body">Romans, Galatians, Ephesians, Philippians — Paul's theological masterworks studied in their rhetorical structure and historical context.</div>
+      <ul class="topic-subtopics"><li>Romans as Paul's theological summation</li><li>Justification by faith (Galatians)</li><li>The cosmic Christ (Colossians, Ephesians)</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">06 — THEOLOGY</span>
+      <div class="topic-name">Church History & Patristics</div>
+      <div class="topic-body">The early church fathers, the great councils, the Reformation, and how Christian doctrine developed and was refined over two millennia.</div>
+      <ul class="topic-subtopics"><li>Nicaea, Chalcedon, and the creeds</li><li>Augustine, Aquinas, Luther, Calvin</li><li>The Reformation and its aftermath</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — THEOLOGY</span>
+      <div class="topic-name">Biblical Manhood & Christian Ethics</div>
+      <div class="topic-body">What the Bible actually says about masculinity, vocation, sexuality, money, and power — and how Christian ethics is formed, not merely stated.</div>
+      <ul class="topic-subtopics"><li>Imago Dei and human dignity</li><li>Sexuality and embodiment in theology</li><li>Justice, poverty, and the prophetic tradition</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — THEOLOGY</span>
+      <div class="topic-name">Apologetics & Philosophy of Religion</div>
+      <div class="topic-body">Defending the faith with intellectual rigor — classical arguments for God's existence, the problem of evil, the resurrection as historical event.</div>
+      <ul class="topic-subtopics"><li>Cosmological, ontological, teleological arguments</li><li>Problem of evil and theodicy</li><li>N.T. Wright on resurrection historicity</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">09 — THEOLOGY</span>
+      <div class="topic-name">Eschatology & the Kingdom of God</div>
+      <div class="topic-body">The already-not-yet kingdom. Millennial views, the second coming, the renewal of all things — understanding where history is headed.</div>
+      <ul class="topic-subtopics"><li>Premillennialism, amillennialism, postmillennialism</li><li>Revelation in its historical context</li><li>New heavens and new earth theology</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- BUSINESS -->
+<div class="domain" id="business">
+  <div class="domain-header">
+    <div class="domain-icon">🏛️</div>
+    <div>
+      <div class="domain-title">Business</div>
+      <div class="domain-desc">From first principles of value creation to the mechanics of scale — how businesses are built, led, and made to endure.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — BUSINESS</span>
+      <div class="topic-name">First Principles of Value Creation</div>
+      <div class="topic-body">What is a business, really? Understanding value creation, exchange, and profit at the atomic level before layering on strategy.</div>
+      <ul class="topic-subtopics"><li>Peter Drucker's foundational principles</li><li>Value proposition design</li><li>Unit economics and margins</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — BUSINESS</span>
+      <div class="topic-name">Entrepreneurship & Startups</div>
+      <div class="topic-body">The psychology and mechanics of building something from nothing — ideation, validation, iteration, and the founder's mindset.</div>
+      <ul class="topic-subtopics"><li>Lean Startup methodology</li><li>Zero to One (Peter Thiel)</li><li>Finding product-market fit</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">03 — BUSINESS</span>
+      <div class="topic-name">Sales & Persuasion Science</div>
+      <div class="topic-body">The art and science of moving people to action — consultative selling, objection handling, closing frameworks, and the psychology of yes.</div>
+      <ul class="topic-subtopics"><li>Cialdini's influence principles</li><li>SPIN Selling methodology</li><li>Never Split the Difference (Chris Voss)</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — BUSINESS</span>
+      <div class="topic-name">Marketing & Brand Strategy</div>
+      <div class="topic-body">How markets are identified, messages crafted, and brands built with staying power — from positioning to storytelling to demand generation.</div>
+      <ul class="topic-subtopics"><li>Positioning (Al Ries & Jack Trout)</li><li>StoryBrand framework (Donald Miller)</li><li>Growth marketing and acquisition funnels</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — BUSINESS</span>
+      <div class="topic-name">Operations & Systems Thinking</div>
+      <div class="topic-body">How great businesses run without the founder — SOPs, delegation, automation, and building systems that scale and self-correct.</div>
+      <ul class="topic-subtopics"><li>E-Myth Revisited (Gerber)</li><li>Theory of Constraints (Goldratt)</li><li>OKRs and KPIs in practice</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">06 — BUSINESS</span>
+      <div class="topic-name">Leadership & Organizational Culture</div>
+      <div class="topic-body">The difference between management and leadership. How culture eats strategy, and how great leaders build organizations people want to fight for.</div>
+      <ul class="topic-subtopics"><li>Patrick Lencioni's team dynamics</li><li>Simon Sinek's Why and culture</li><li>Psychological safety (Amy Edmondson)</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — BUSINESS</span>
+      <div class="topic-name">Competitive Strategy</div>
+      <div class="topic-body">Porter's five forces, moats, network effects, and the long game of building a business that competitors cannot easily replicate or displace.</div>
+      <ul class="topic-subtopics"><li>Michael Porter's competitive advantage</li><li>Warren Buffett's moat theory</li><li>Blue Ocean Strategy</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — BUSINESS</span>
+      <div class="topic-name">Business Finance & Capital Allocation</div>
+      <div class="topic-body">Reading financial statements, understanding capital structure, and making decisions that create long-term equity value rather than short-term optics.</div>
+      <ul class="topic-subtopics"><li>P&amp;L, balance sheet, cash flow mastery</li><li>Valuation methods (DCF, comparables)</li><li>Raising capital: VC, debt, bootstrapping</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCE -->
+<div class="domain" id="finance">
+  <div class="domain-header">
+    <div class="domain-icon">💰</div>
+    <div>
+      <div class="domain-title">Finances</div>
+      <div class="domain-desc">From personal financial mastery to understanding global capital markets — building wealth intentionally and protecting it wisely.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — FINANCE</span>
+      <div class="topic-name">Personal Finance Mastery</div>
+      <div class="topic-body">Budgeting, debt elimination, emergency funds, and building the behavioral habits that make wealth accumulation sustainable over time.</div>
+      <ul class="topic-subtopics"><li>Zero-based budgeting</li><li>Debt avalanche vs. debt snowball</li><li>Net worth tracking systems</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — FINANCE</span>
+      <div class="topic-name">Investing Fundamentals</div>
+      <div class="topic-body">The principles behind building wealth in markets — compounding, diversification, risk tolerance, and the power of long time horizons.</div>
+      <ul class="topic-subtopics"><li>Compound interest mechanics</li><li>Index funds vs. active management</li><li>Asset allocation by life stage</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">03 — FINANCE</span>
+      <div class="topic-name">Real Estate Investing</div>
+      <div class="topic-body">Rental properties, house hacking, commercial real estate, REITs — understanding real estate as an asset class with unique leverage characteristics.</div>
+      <ul class="topic-subtopics"><li>Cash-on-cash return and cap rates</li><li>BRRRR strategy</li><li>1031 exchanges and tax deferral</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — FINANCE</span>
+      <div class="topic-name">Macroeconomics & Monetary Policy</div>
+      <div class="topic-body">How central banks, interest rates, inflation, and global capital flows affect every asset class and personal financial decision.</div>
+      <ul class="topic-subtopics"><li>Federal Reserve mechanics</li><li>Inflation, deflation, stagflation</li><li>Ray Dalio's economic machine framework</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — FINANCE</span>
+      <div class="topic-name">Tax Strategy & Optimization</div>
+      <div class="topic-body">Legal tax minimization — using business structures, retirement accounts, depreciation, and capital gains strategy to keep more of what you earn.</div>
+      <ul class="topic-subtopics"><li>LLC, S-Corp, C-Corp structures</li><li>Roth vs. traditional IRA strategy</li><li>Qualified opportunity zones & depreciation</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">06 — FINANCE</span>
+      <div class="topic-name">Value Investing & Stock Analysis</div>
+      <div class="topic-body">Graham, Buffett, Munger — the intellectual tradition of buying great businesses at fair prices and holding through the market's irrational moods.</div>
+      <ul class="topic-subtopics"><li>Reading 10-Ks and annual reports</li><li>Intrinsic value and margin of safety</li><li>Charlie Munger's mental model latticework</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — FINANCE</span>
+      <div class="topic-name">Alternative Assets & Digital Finance</div>
+      <div class="topic-body">Private equity, venture capital, commodities, and digital assets — understanding the full spectrum beyond stocks and bonds.</div>
+      <ul class="topic-subtopics"><li>Venture capital mechanics</li><li>Bitcoin as macro asset (digital gold thesis)</li><li>Commodities and inflation hedging</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — FINANCE</span>
+      <div class="topic-name">Wealth Preservation & Legacy Planning</div>
+      <div class="topic-body">Building wealth is only half the challenge. Trusts, estate planning, insurance, and inter-generational wealth transfer done wisely.</div>
+      <ul class="topic-subtopics"><li>Trusts: revocable, irrevocable, dynasty</li><li>Life insurance as a financial tool</li><li>Teaching children financial wisdom</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- PHILOSOPHY -->
+<div class="domain" id="philosophy">
+  <div class="domain-header">
+    <div class="domain-icon">🏺</div>
+    <div>
+      <div class="domain-title">Philosophy</div>
+      <div class="domain-desc">The love of wisdom — training the mind to think clearly, reason soundly, and inhabit the great questions with courage and honesty.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — PHILOSOPHY</span>
+      <div class="topic-name">Logic & Critical Thinking</div>
+      <div class="topic-body">The grammar of good reasoning — deduction, induction, fallacies, and the tools for dismantling weak arguments and constructing strong ones.</div>
+      <ul class="topic-subtopics"><li>Syllogistic and propositional logic</li><li>Informal fallacies catalogue</li><li>Bayesian reasoning</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — PHILOSOPHY</span>
+      <div class="topic-name">Stoicism: Philosophy of the Sovereign Self</div>
+      <div class="topic-body">Marcus Aurelius, Epictetus, Seneca — the Stoic tradition as a living philosophy of resilience, virtue, and radical responsibility.</div>
+      <ul class="topic-subtopics"><li>Dichotomy of control</li><li>Meditations as daily practice</li><li>Virtue as the only true good</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">03 — PHILOSOPHY</span>
+      <div class="topic-name">Ancient Greek Philosophy</div>
+      <div class="topic-body">Socrates, Plato, Aristotle — the fountainhead of Western thought. Ethics, metaphysics, epistemology, and the good life debated at the source.</div>
+      <ul class="topic-subtopics"><li>Socratic method and intellectual humility</li><li>Plato's Republic and justice</li><li>Aristotle's Nicomachean Ethics</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — PHILOSOPHY</span>
+      <div class="topic-name">Ethics & Moral Philosophy</div>
+      <div class="topic-body">How we should live and what we owe each other — consequentialism, deontology, virtue ethics, and natural law theory compared.</div>
+      <ul class="topic-subtopics"><li>Utilitarianism (Mill) vs. duty ethics (Kant)</li><li>Natural law theory (Aquinas)</li><li>Moral realism vs. relativism</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — PHILOSOPHY</span>
+      <div class="topic-name">Epistemology: The Study of Knowledge</div>
+      <div class="topic-body">How do we know what we know? The foundations of certainty, the limits of perception, and the structures of justified belief.</div>
+      <ul class="topic-subtopics"><li>Rationalism vs. empiricism</li><li>Descartes' foundationalism</li><li>Epistemological humility and calibration</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">06 — PHILOSOPHY</span>
+      <div class="topic-name">Political Philosophy</div>
+      <div class="topic-body">The nature of justice, liberty, authority, and the state — from Hobbes and Locke to Rawls and Hayek. What makes government legitimate?</div>
+      <ul class="topic-subtopics"><li>Social contract theory</li><li>Liberty: negative vs. positive</li><li>Rawls' veil of ignorance</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — PHILOSOPHY</span>
+      <div class="topic-name">Existentialism & the Problem of Meaning</div>
+      <div class="topic-body">Kierkegaard, Nietzsche, Heidegger, Camus — confronting the absence of given meaning and the radical freedom of creating one's own.</div>
+      <ul class="topic-subtopics"><li>Nietzsche's will to power and revaluation</li><li>Camus and the absurd</li><li>Heidegger on Being and authenticity</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — PHILOSOPHY</span>
+      <div class="topic-name">Philosophy of Mind & Consciousness</div>
+      <div class="topic-body">The hard problem of consciousness, free will, personal identity, and what it means to have a subjective inner life at all.</div>
+      <ul class="topic-subtopics"><li>The hard problem (Chalmers)</li><li>Compatibilism and free will</li><li>Functionalism vs. qualia</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">09 — PHILOSOPHY</span>
+      <div class="topic-name">Philosophy of Science</div>
+      <div class="topic-body">What makes science work? Falsifiability, paradigm shifts, the demarcation problem, and the relationship between science and metaphysics.</div>
+      <ul class="topic-subtopics"><li>Popper's falsifiability criterion</li><li>Kuhn's paradigm shifts</li><li>The limits of scientific explanation</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- AI -->
+<div class="domain" id="ai">
+  <div class="domain-header">
+    <div class="domain-icon">🤖</div>
+    <div>
+      <div class="domain-title">Artificial Intelligence</div>
+      <div class="domain-desc">Understanding the most consequential technology of the century — from its mathematical foundations to its civilizational implications.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — AI</span>
+      <div class="topic-name">How Machine Learning Actually Works</div>
+      <div class="topic-body">Gradient descent, neural networks, training data, loss functions — demystifying the mechanisms underneath the AI revolution.</div>
+      <ul class="topic-subtopics"><li>Supervised vs. unsupervised learning</li><li>Neural network architecture basics</li><li>Overfitting, underfitting, and generalization</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — AI</span>
+      <div class="topic-name">Large Language Models Explained</div>
+      <div class="topic-body">How GPT-style models work — transformers, attention mechanisms, tokenization, fine-tuning, and why they behave the way they do.</div>
+      <ul class="topic-subtopics"><li>Transformer architecture (Attention Is All You Need)</li><li>Prompt engineering principles</li><li>RLHF and alignment techniques</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">03 — AI</span>
+      <div class="topic-name">AI for Business & Entrepreneurship</div>
+      <div class="topic-body">Identifying AI leverage points in your business, automating intelligently, and building AI-native products that create defensible value.</div>
+      <ul class="topic-subtopics"><li>AI agent workflows</li><li>Building with APIs (OpenAI, Anthropic)</li><li>AI-native vs. AI-enhanced products</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — AI</span>
+      <div class="topic-name">AI Safety & Alignment</div>
+      <div class="topic-body">The most important unsolved problem: ensuring that as AI systems become more powerful, they remain aligned with human values and under meaningful control.</div>
+      <ul class="topic-subtopics"><li>Mesa-optimization and inner alignment</li><li>Instrumental convergence thesis</li><li>Anthropic, OpenAI, DeepMind safety approaches</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — AI</span>
+      <div class="topic-name">AI & the Future of Work</div>
+      <div class="topic-body">Which jobs survive, which don't, and how human value shifts in an economy where cognitive labor is increasingly automated.</div>
+      <ul class="topic-subtopics"><li>Task-level vs. job-level automation</li><li>Skills that compound in an AI world</li><li>Economic disruption scenarios</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">06 — AI</span>
+      <div class="topic-name">AI Policy, Governance & Geopolitics</div>
+      <div class="topic-body">The great power competition for AI dominance — US, China, EU regulation — and the governance frameworks being built in real time.</div>
+      <ul class="topic-subtopics"><li>EU AI Act and global regulatory approaches</li><li>China's AI strategy</li><li>International AI treaties and norms</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — AI</span>
+      <div class="topic-name">AGI: The Road to General Intelligence</div>
+      <div class="topic-body">What AGI actually means, the major research paths, the timelines debate, and the civilizational implications of machines that surpass human cognition.</div>
+      <ul class="topic-subtopics"><li>Current capability frontiers</li><li>Scaling laws and their limits</li><li>Transformative AI scenarios</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — AI</span>
+      <div class="topic-name">Ethics & Philosophy of Artificial Minds</div>
+      <div class="topic-body">Could AI be conscious? What moral status should it have? How do we think about creating minds — and what responsibilities does that create?</div>
+      <ul class="topic-subtopics"><li>The Chinese Room argument (Searle)</li><li>Moral patiency and AI consciousness</li><li>Transhumanism and human enhancement ethics</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- SPACE -->
+<div class="domain" id="space">
+  <div class="domain-header">
+    <div class="domain-icon">🚀</div>
+    <div>
+      <div class="domain-title">Space Innovation</div>
+      <div class="domain-desc">Humanity's greatest frontier — the physics, engineering, economics, and philosophy of becoming a multi-planetary species.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — SPACE</span>
+      <div class="topic-name">Orbital Mechanics & Rocket Science</div>
+      <div class="topic-body">The physics of getting to space — the Tsiolkovsky rocket equation, orbital transfers, and why getting to orbit is the hardest part.</div>
+      <ul class="topic-subtopics"><li>Tsiolkovsky rocket equation</li><li>Hohmann transfer orbits</li><li>Delta-v and launch windows</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — SPACE</span>
+      <div class="topic-name">The New Space Economy</div>
+      <div class="topic-body">SpaceX, Blue Origin, Rocket Lab, and the commercialization of space — understanding the business models and market dynamics remaking this industry.</div>
+      <ul class="topic-subtopics"><li>Launch market economics</li><li>Satellite constellations (Starlink)</li><li>Space tourism economics</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">03 — SPACE</span>
+      <div class="topic-name">Mars Colonization: The Plan</div>
+      <div class="topic-body">The engineering challenges, the timeline, and what a self-sustaining Mars city actually requires to build and maintain.</div>
+      <ul class="topic-subtopics"><li>Starship architecture and reusability</li><li>In-situ resource utilization (ISRU)</li><li>Life support and radiation challenges</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — SPACE</span>
+      <div class="topic-name">Astrophysics & Cosmology</div>
+      <div class="topic-body">The large-scale structure of the universe — dark matter, dark energy, black holes, the Big Bang, and the ultimate fate of the cosmos.</div>
+      <ul class="topic-subtopics"><li>Black holes: formation and Hawking radiation</li><li>The expanding universe and dark energy</li><li>The Fermi paradox and SETI</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — SPACE</span>
+      <div class="topic-name">Satellite Technology & Space Infrastructure</div>
+      <div class="topic-body">How satellites work, what they enable — GPS, weather, communications, imaging — and the emerging orbital economy built on top of them.</div>
+      <ul class="topic-subtopics"><li>LEO vs. GEO satellite applications</li><li>Remote sensing and Earth observation</li><li>Orbital debris and Kessler syndrome</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">06 — SPACE</span>
+      <div class="topic-name">Space Medicine & Human Physiology</div>
+      <div class="topic-body">What happens to the human body in space — microgravity effects, radiation exposure, psychological isolation, and how medicine must evolve for long missions.</div>
+      <ul class="topic-subtopics"><li>Bone and muscle loss in microgravity</li><li>Cosmic radiation and cancer risk</li><li>Psychological effects of long-duration missions</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — SPACE</span>
+      <div class="topic-name">Nuclear Propulsion & Advanced Drives</div>
+      <div class="topic-body">Nuclear thermal and electric propulsion, solar sails, and the theoretical paths to faster travel in the solar system and beyond.</div>
+      <ul class="topic-subtopics"><li>Nuclear thermal propulsion (NTP) history</li><li>Ion drives and electric propulsion</li><li>Breakthrough Starshot and directed energy</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — SPACE</span>
+      <div class="topic-name">Existential Risk & the Case for Space</div>
+      <div class="topic-body">Why spreading beyond Earth is not just ambitious but existentially necessary — asteroids, supervolcanoes, and the fragility of a single-planet civilization.</div>
+      <ul class="topic-subtopics"><li>Existential risk taxonomy (Bostrom)</li><li>Planetary defense strategies</li><li>The moral case for space colonization</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="domain" id="history">
+  <div class="domain-header">
+    <div class="domain-icon">🗺️</div>
+    <div>
+      <div class="domain-title">History</div>
+      <div class="domain-desc">The past as teacher — understanding how civilizations rise and fall, and what patterns repeat across millennia of human ambition.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — HISTORY</span>
+      <div class="topic-name">The Rise & Fall of Empires</div>
+      <div class="topic-body">Rome, Persia, Mongolia, Britain — the structural patterns behind how great empires are built, overextend, and collapse.</div>
+      <ul class="topic-subtopics"><li>Toynbee's challenge-response theory</li><li>Ibn Khaldun's asabiyyah cycle</li><li>Rome: lessons in overextension</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — HISTORY</span>
+      <div class="topic-name">The American Founding</div>
+      <div class="topic-body">The intellectual and political crucible that produced the United States — the Founders' debates, the Constitution's design, and the principles at stake.</div>
+      <ul class="topic-subtopics"><li>Federalist Papers in depth</li><li>Declaration of Independence philosophy</li><li>The Constitutional Convention debates</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">03 — HISTORY</span>
+      <div class="topic-name">World War II: The Pivotal Conflict</div>
+      <div class="topic-body">The war that shaped the modern world — its causes, turning points, atrocities, and the post-war order it produced.</div>
+      <ul class="topic-subtopics"><li>Rise of totalitarianism: Hitler, Stalin, Mussolini</li><li>Pacific theater and atomic decision</li><li>Holocaust and lessons of genocide</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — HISTORY</span>
+      <div class="topic-name">Ancient Civilizations: Egypt, Greece, Rome</div>
+      <div class="topic-body">The foundational civilizations of Western history — their political structures, philosophies, religions, and the ways they shaped everything that followed.</div>
+      <ul class="topic-subtopics"><li>Egyptian cosmology and statecraft</li><li>Athenian democracy and Spartan militarism</li><li>Roman Republic to Empire transition</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — HISTORY</span>
+      <div class="topic-name">The Reformation & Religious Wars</div>
+      <div class="topic-body">How Luther's act of defiance reshaped Europe, triggered a century of warfare, and permanently altered the Western relationship to authority and conscience.</div>
+      <ul class="topic-subtopics"><li>Luther, Calvin, Zwingli and their differences</li><li>Thirty Years' War and its consequences</li><li>Reformation's effect on capitalism (Weber)</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">06 — HISTORY</span>
+      <div class="topic-name">The Cold War & Ideological Conflict</div>
+      <div class="topic-body">Seven decades of shadow war between capitalism and communism — proxy wars, nuclear brinkmanship, and the ideas that drove both sides.</div>
+      <ul class="topic-subtopics"><li>Containment doctrine and Kennan</li><li>Cuban Missile Crisis decision-making</li><li>Why the Soviet Union collapsed</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — HISTORY</span>
+      <div class="topic-name">Great Men & Leadership in History</div>
+      <div class="topic-body">Caesar, Alexander, Churchill, Lincoln — studying the individuals who bent the arc of history and what made their leadership uniquely consequential.</div>
+      <ul class="topic-subtopics"><li>Great Man theory vs. structural forces</li><li>Churchill's decision-making in 1940</li><li>Lincoln and moral courage in leadership</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — HISTORY</span>
+      <div class="topic-name">Economic History & the Wealth of Nations</div>
+      <div class="topic-body">How the Industrial Revolution, global trade, and institutional development created modern prosperity — and what history tells us about sustaining it.</div>
+      <ul class="topic-subtopics"><li>Why the West grew rich (Mokyr, McCloskey)</li><li>Colonial economics and its legacy</li><li>Bretton Woods and the dollar system</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">09 — HISTORY</span>
+      <div class="topic-name">Philosophy of History</div>
+      <div class="topic-body">How do we interpret history? Hegel's dialectic, Marx's materialism, Fukuyama's end of history, and Spengler's civilizational pessimism compared.</div>
+      <ul class="topic-subtopics"><li>Hegel's dialectic and historical progress</li><li>Toynbee's A Study of History</li><li>Fukuyama vs. Huntington on the future</li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- PERSONAL SKILLS -->
+<div class="domain" id="skills">
+  <div class="domain-header">
+    <div class="domain-icon">🧠</div>
+    <div>
+      <div class="domain-title">Personal Skills</div>
+      <div class="domain-desc">The inner and outer skills that compound over a lifetime — from how you think to how you speak, move, recover, and relate.</div>
+    </div>
+  </div>
+  <div class="topic-grid">
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">01 — SKILLS</span>
+      <div class="topic-name">Deep Work & Focus Mastery</div>
+      <div class="topic-body">Cal Newport's deep work principles — training the capacity for sustained concentration in an age engineered for distraction.</div>
+      <ul class="topic-subtopics"><li>Deep vs. shallow work distinction</li><li>Time-blocking and structured schedules</li><li>Digital minimalism and attention hygiene</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">02 — SKILLS</span>
+      <div class="topic-name">Physical Training & Longevity</div>
+      <div class="topic-body">Strength, endurance, mobility, and the science of optimizing the body for a long, high-performance life. The body as the instrument of everything else.</div>
+      <ul class="topic-subtopics"><li>Strength training periodization</li><li>Zone 2 cardio and VO2 max</li><li>Peter Attia's longevity framework</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge foundation">Foundation</span>
+      <span class="topic-num">03 — SKILLS</span>
+      <div class="topic-name">Public Speaking & Rhetoric</div>
+      <div class="topic-body">The ability to speak clearly, persuasively, and with presence — one of the highest-leverage skills a man can develop. Aristotle's ethos, pathos, logos.</div>
+      <ul class="topic-subtopics"><li>Structure: the rule of three</li><li>Vocal tonality and pacing</li><li>Storytelling as persuasion</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">04 — SKILLS</span>
+      <div class="topic-name">Writing as a Thinking Technology</div>
+      <div class="topic-body">Writing is thinking made visible. Learning to write with clarity and force is learning to think with clarity and force — the most transferable skill in knowledge work.</div>
+      <ul class="topic-subtopics"><li>Strunk & White's Elements of Style</li><li>Writing to persuade vs. explain vs. discover</li><li>The daily writing habit</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">05 — SKILLS</span>
+      <div class="topic-name">Memory Systems & Accelerated Learning</div>
+      <div class="topic-body">Spaced repetition, the method of loci, deliberate practice — the science of encoding knowledge deeply rather than consuming it shallowly.</div>
+      <ul class="topic-subtopics"><li>Spaced repetition (Anki system)</li><li>Feynman technique for mastery</li><li>Deliberate practice (Anders Ericsson)</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge intermediate">Intermediate</span>
+      <span class="topic-num">06 — SKILLS</span>
+      <div class="topic-name">Sleep, Recovery & Peak Performance</div>
+      <div class="topic-body">Sleep science, circadian biology, HRV, and the evidence-based practices that underpin elite mental and physical performance.</div>
+      <ul class="topic-subtopics"><li>Sleep architecture and REM</li><li>HRV as readiness metric</li><li>Nutrition timing and hormesis</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">07 — SKILLS</span>
+      <div class="topic-name">Emotional Intelligence & Self-Awareness</div>
+      <div class="topic-body">Reading yourself and others accurately — recognizing patterns, regulating reactions, and developing the social intelligence that makes leadership and relationships thrive.</div>
+      <ul class="topic-subtopics"><li>Goleman's EQ framework</li><li>Internal Family Systems (IFS) basics</li><li>Nonviolent Communication (Rosenberg)</li></ul>
+    </div>
+    <div class="topic-card">
+      <span class="depth-badge advanced">Advanced</span>
+      <span class="topic-num">08 — SKILLS</span>
+      <div class="topic-name">Decision-Making Under Uncertainty</div>
+      <div class="topic-body">How to make good decisions with incomplete information — probabilistic thinking, pre-mortems, second-order effects, and avoiding cognitive traps.</div>
+      <ul class="topic-subtopics"><li>Thinking in bets (Annie Duke)</li><li>Mental models: second-order thinking</li><li>Pre-mortem and red-teaming</li></ul>
+    </div>
+  </div>
+</div>
+
+</main>
+<script>
+  function showDomain(id) {
+    document.querySelectorAll('.domain').forEach(d => d.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const map = ['overview','masculine','theology','business','finance','philosophy','ai','space','history','skills'];
+    const idx = map.indexOf(id);
+    const btns = document.querySelectorAll('.nav-btn');
+    if (idx >= 0) btns[idx].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
